@@ -82,6 +82,14 @@ test("Markdown includes the complete named source and caption, even when the pre
   expect(markdown).not.toContain("<ComponentExample")
 })
 
+test("Markdown expands an example with a bare attribute", async () => {
+  writeFiles({ "basic.tsx": source })
+  const markdown = await pageMarkdown(writePage("inspect"), "react", () => null)
+  expect(markdown).toContain(`\`\`\`tsx title="basic.tsx"\n${source}`)
+  expect(markdown).toContain("Press Save.")
+  expect(markdown).not.toContain("<ComponentExample")
+})
+
 test("compact Markdown keeps the caption without expanding the example", async () => {
   writeFiles({ "basic.tsx": source })
   const markdown = await pageMarkdown(writePage(), "react", () => null, {
