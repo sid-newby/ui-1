@@ -1218,10 +1218,17 @@ function createPopupLayer<
       selectFilled(target)
     }
     if (openedOnPress) {
-      // The pointer can reach an item before the frame, which focuses it.
+      // The pointer can reach an item before the frame, which focuses it, or
+      // open a nested popup rendered elsewhere, which takes focus.
       requestAnimationFrame(() => {
         const active = activeElement()
-        if (!shown || !active || !composedContains(shown.el, active)) {
+        const inside =
+          !!shown &&
+          !!active &&
+          active !== options.trigger() &&
+          (composedContains(shown.el, active) ||
+            (!!layer && layerContains(layer, active)))
+        if (!inside) {
           run()
         }
       })
