@@ -271,6 +271,38 @@ test.describe("touch", { tag: "@enhancement" }, () => {
   })
 })
 
+test.describe("pressing", { tag: "@enhancement" }, () => {
+  test("a mouse press on a control at the bottom of the scroll area leaves the area where it is", async ({
+    page,
+    open,
+  }) => {
+    await open("drawer", { snap: "1", scroll: "" })
+    await openDrawer(page)
+    await waitForRest(page)
+    const list = page.getByRole("list", { name: "Activity" })
+    const point = await list.evaluate((el) => {
+      const bottom = el.getBoundingClientRect().bottom
+      const items = [...el.querySelectorAll("li")]
+      items.forEach((item) => (item.tabIndex = 0))
+      const edge = items.find((item) => {
+        const box = item.getBoundingClientRect()
+        return box.top < bottom - 4 && box.bottom > bottom
+      })!
+      const box = edge.getBoundingClientRect()
+      return { x: box.left + box.width / 2, y: bottom - 2 }
+    })
+    await page.mouse.move(point.x, point.y)
+    await page.mouse.down()
+    await list.evaluate(async () => {
+      for (let frame = 0; frame < 20; frame++) {
+        await new Promise(requestAnimationFrame)
+      }
+    })
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(0)
+    await page.mouse.up()
+  })
+})
+
 test.describe("compositor", { tag: "@enhancement" }, () => {
   // The animations playing on an element, or held paused for an open's first frame,
   // with the properties they animate and their easing.
